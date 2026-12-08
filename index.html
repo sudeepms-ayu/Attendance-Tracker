@@ -8054,6 +8054,77 @@ body{ -webkit-overflow-scrolling:touch; overscroll-behavior-y:none; }
 .apps-sheet-close:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.app-card,.as-feat,.apps-sheet-panel,.apps-sheet-bg{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}.apps-sheet:not(.open) .apps-sheet-panel{transform:translateY(105%)!important}}
 </style>
+<style>
+  /* ---- My syllabus (custom builder) ---- */
+  .mys-entry{ display:flex; align-items:center; gap:14px; width:100%; box-sizing:border-box; text-align:left; cursor:pointer; margin:0 0 22px; padding:16px 18px; border-radius:16px; border:1px dashed rgba(var(--gold-rgb),.6); background: rgba(var(--paper-rgb),.55); color:var(--ink); font-family:'Lora',serif; box-shadow: var(--card-shadow); transition: transform .16s, border-color .2s; }
+  .mys-entry:active{ transform: scale(.985); }
+  .mys-entry-ico{ flex:0 0 auto; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background: rgba(var(--gold-rgb),.15); color: rgb(var(--gold-rgb)); }
+  .mys-entry-ico svg{ width:20px; height:20px; }
+  .mys-entry-t{ display:block; font-size:16px; font-weight:600; }
+  .mys-entry-s{ display:block; margin-top:3px; font-size:13px; font-style:italic; color:var(--ink-soft); line-height:1.4; }
+  .mys-entry-arrow{ margin-left:auto; font-size:22px; color:var(--ink-soft); }
+  .mys-tools{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .mys-subj{ margin:0 0 24px; }
+  .mys-subj-h{ display:flex; align-items:center; gap:12px; margin:0 0 10px; }
+  .mys-subj-ico{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background: rgba(var(--ink-rgb),.07); color:var(--ink); }
+  .mys-subj-ico svg{ width:18px; height:18px; }
+  .mys-subj-name{ margin:0; font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--ink); }
+  .mys-meta{ margin:2px 0 0; font-family:'Lora',serif; font-style:italic; font-size:12.5px; color:var(--ink-soft); }
+  .mys-ch{ margin:0 0 10px; border:1px solid rgba(var(--ink-rgb),.13); border-radius:14px; background: rgba(var(--paper-rgb),.5); box-shadow: var(--card-shadow); overflow:hidden; transition: opacity .25s, border-color .25s; }
+  .mys-ch.open{ border-color: rgba(var(--gold-rgb),.4); }
+  .mys-ch.off{ opacity:.55; }
+  .mys-ch-head{ display:flex; align-items:center; gap:10px; padding:12px; }
+  .mys-ch-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .mys-in{ width:100%; min-width:0; box-sizing:border-box; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; color:var(--ink); font-family:'Lora',serif; font-size:15px; font-weight:500; padding:4px 2px; outline:none; transition: border-color .2s; }
+  .mys-in:focus{ border-bottom-color: rgb(var(--gold-rgb)); }
+  .mys-in-st{ font-size:14px; font-weight:400; }
+  .mys-tick{ flex:0 0 auto; width:26px; height:26px; padding:0; border-radius:8px; cursor:pointer; display:grid; place-items:center; border:1.7px solid rgba(var(--ink-rgb),.4); background:transparent; transition: background .2s, border-color .2s; }
+  .mys-tick.sm{ width:22px; height:22px; border-radius:7px; }
+  .mys-tick[aria-checked="true"]{ background: rgb(var(--gold-rgb)); border-color: rgb(var(--gold-rgb)); }
+  .mys-tick[aria-checked="true"]::after{ content:""; width:6px; height:11px; border:solid var(--syl-tick, #fff); border-width:0 2.2px 2.2px 0; transform: translate(-1px,-1px) rotate(45deg); }
+  .mys-tick.sm[aria-checked="true"]::after{ width:5px; height:9px; }
+  .mys-icon-btn{ flex:0 0 auto; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; display:grid; place-items:center; }
+  .mys-icon-btn svg{ width:18px; height:18px; transition: transform .25s; }
+  .mys-icon-btn.on svg{ transform: rotate(180deg); }
+  .mys-del{ flex:0 0 auto; min-width:30px; height:30px; padding:0 8px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--ink-soft); cursor:pointer; font-family:'Lora',serif; font-size:17px; }
+  .mys-del.armed{ background: rgba(190,60,50,.12); color:#b3372b; border-color: rgba(190,60,50,.45); font-size:12px; }
+  .mys-ch-body{ padding:0 14px 10px; border-top:1px solid rgba(var(--ink-rgb),.08); }
+  .mys-st{ padding:10px 0; border-top:1px dashed rgba(var(--ink-rgb),.12); }
+  .mys-st.off{ opacity:.5; }
+  .mys-st-row{ display:flex; align-items:center; gap:10px; }
+  .mys-desc{ display:block; box-sizing:border-box; width:calc(100% - 32px); margin:6px 0 0 32px; padding:8px 10px; resize:vertical; min-height:52px; border-radius:10px; outline:none; background: rgba(var(--paper-rgb),.7); color:var(--ink); border:1px solid rgba(var(--ink-rgb),.16); font-family:'Lora',serif; font-size:13px; line-height:1.5; transition: border-color .2s; }
+  .mys-desc:focus{ border-color: rgb(var(--gold-rgb)); }
+  .mys-add{ display:block; margin:10px 0 0; padding:8px 4px; background:none; border:0; color: rgb(var(--gold-rgb)); font-family:'Lora',serif; font-size:14px; font-weight:600; cursor:pointer; }
+  .mys-subj > .mys-add{ margin:2px 2px 0; }
+  .mys-foot{ margin-top:6px; display:flex; flex-wrap:wrap; gap:10px; }
+  .mys-done{ flex:0 0 auto; width:26px; height:26px; padding:0; border-radius:50%; border:1.5px solid rgba(var(--ink-rgb),.35); background:transparent; color:var(--ink-soft); cursor:pointer; display:grid; place-items:center; transition: background .2s, border-color .2s, color .2s; }
+  .mys-done svg{ width:14px; height:14px; }
+  .mys-done.on{ background: rgb(var(--gold-rgb)); border-color: rgb(var(--gold-rgb)); color: var(--syl-tick, #fff); }
+  .mys-st.is-done .mys-in-st{ color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(var(--gold-rgb),.7); }
+  .mys-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-family:'Lora',serif; font-style:italic; font-size:11.5px; color: rgb(var(--gold-rgb)); border:1px solid rgba(var(--gold-rgb),.5); vertical-align:1px; }
+  .mys-ch-tools{ display:flex; align-items:center; gap:10px; padding:10px 0 2px; font-size:13px; }
+  .mys-danger{ color:#b3372b; border-color: rgba(179,55,43,.45); }
+  .mys-danger.armed{ background: rgba(179,55,43,.12); }
+  .mys-title{ margin:6px 0 14px; font-family:'Playfair Display',serif; font-size:30px; font-weight:700; color:var(--ink); }
+  .mys-inc{ flex:0 0 auto; width:26px; height:26px; padding:0; border-radius:8px; cursor:pointer; display:grid; place-items:center; border:1.7px solid rgba(var(--ink-rgb),.4); background:transparent; color:var(--syl-tick, #fff); transition: background .2s, border-color .2s; }
+  .mys-inc.sm{ width:22px; height:22px; border-radius:7px; margin-top:2px; }
+  .mys-inc svg{ width:14px; height:14px; opacity:0; transition: opacity .2s; }
+  .mys-inc.sm svg{ width:12px; height:12px; }
+  .mys-inc.on{ background: rgb(var(--ac-rgb, var(--gold-rgb))); border-color: rgb(var(--ac-rgb, var(--gold-rgb))); }
+  .mys-inc.on svg{ opacity:1; }
+  .syl-unit.mys-off .syl-unit-title, .syl-row.mys-off .mys-in-st{ opacity:.55; }
+  .mys-uh{ cursor:default; }
+  .mys-uh .syl-unit-main{ min-width:0; flex:1; }
+  .mys-uh .mys-icon-btn{ width:30px; height:30px; }
+  .mys-in.syl-unit-title{ font-family:'Lora',serif; font-size:16px; font-weight:600; padding:2px 2px; }
+  .syl-row.mys-row{ grid-template-columns: 22px 28px 1fr auto; }
+  .syl-row.mys-row.mys-off .syl-row-text{ opacity:.6; }
+  .syl-row.done .mys-in-st{ color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(var(--gold-rgb),.7); }
+  .syl-row .mys-desc{ display:block; box-sizing:border-box; width:100%; margin:6px 0 0; padding:8px 10px; resize:vertical; min-height:52px; border-radius:10px; outline:none; background: rgba(var(--paper-rgb),.7); color:var(--ink); border:1px solid rgba(var(--ink-rgb),.16); font-family:'Lora',serif; font-size:13px; line-height:1.5; transition: border-color .2s; }
+  .syl-row .mys-desc:focus{ border-color: rgb(var(--gold-rgb)); }
+  .syl-row .mys-in-st{ width:100%; font-size:14.5px; }
+  .syl-row .mys-del{ align-self:start; margin-top:2px; }
+</style>
 </head>
 <body>
 <script>
@@ -18242,6 +18313,11 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
       +   '</div></div>'
       + '</div>';
 
+    h += '<button type="button" class="mys-entry syl-enter" style="--i:3" data-act="mine">'
+      +   '<span class="mys-entry-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span>'
+      +   '<span><span class="mys-entry-t">Make my own syllabus</span><span class="mys-entry-s">Pick the chapters you need, add your own, and write your own descriptions.</span></span>'
+      +   '<span class="mys-entry-arrow" aria-hidden="true">&rsaquo;</span>'
+      + '</button>';
     h += '<h2 class="syl-sec syl-enter" style="--i:4">Subjects</h2>';
     h += '<div class="syl-grid">' + SYL_DATA.map((s, i) => sylSubjectCard(s, i + 5)).join('') + '</div>';
 
@@ -18336,6 +18412,8 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
     let inner = '';
     if(SYLV.view === 'home'){
       inner = sylSearchBar() + '<div id="syl-results" class="syl-results" style="display:none"></div><div id="syl-content">' + sylHomeHTML() + '</div>';
+    } else if(SYLV.view === 'mine' || String(SYLV.view).indexOf('mine:') === 0){
+      inner = SYLV.view === 'mine' ? mysHomeHTML() : mysSubjectPageHTML(String(SYLV.view).slice(5));
     } else if(SYLV.view === 'starred'){
       const items = SYL_ALL.filter(it => SYL.star[it.id]);
       inner = '<button class="syl-crumb" type="button" data-act="home">&lsaquo; Back to overview</button>'
@@ -18558,6 +18636,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
 
   /* ---- delegated events ---- */
   function sylOnClick(e){
+    if(String(SYLV.view).indexOf('mine') === 0 && mysClick(e)) return;
     const t = e.target.closest('[data-act]'); if(!t) return;
     const act = t.getAttribute('data-act');
     const row = t.closest('.syl-row');
@@ -18565,6 +18644,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
       case 'open': sylGo(t.getAttribute('data-sid')); break;
       case 'home': sylGo('home'); break;
       case 'starred': sylGo('starred'); break;
+      case 'mine': sylGo('mine'); break;
       case 'nextopen': sylGo(t.getAttribute('data-sid')); break;
       case 'nextdone': {
         const card = t.closest('.syl-next'); const id = card && card.getAttribute('data-id');
@@ -18630,6 +18710,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
   }
   function sylOnInput(e){
     const t = e.target;
+    if(String(SYLV.view).indexOf('mine') === 0 && mysInput(e)) return;
     if(t.id === 'syl-q'){
       SYLV.q = t.value;
       const x = document.getElementById('syl-qx'); if(x) x.style.display = t.value ? '' : 'none';
@@ -18659,7 +18740,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
     if(!sylVisible()) return false;
     let handled = false;
     const q = document.getElementById('syl-q');
-    if(SYLV.view !== 'home'){ sylGo('home'); handled = true; }
+    if(SYLV.view !== 'home'){ sylGo(String(SYLV.view).indexOf('mine:') === 0 ? 'mine' : 'home'); handled = true; }
     else if(SYLV.q){
       SYLV.q = ''; if(q) q.value = ''; sylRunSearch(true); window.scrollTo(0, 0); handled = true;
     }
@@ -18677,6 +18758,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
   function sylLeave(){
     document.body.classList.remove('syl-active');
     if(sylSaveTimer) sylSaveNow();
+    if(mysSaveTimer) mysSaveNow();
     sylHideToast();
     const el = document.getElementById('syl-toast'); if(el && el.parentNode) el.parentNode.removeChild(el);
     document.querySelectorAll('.syl-p').forEach(p => p.remove());
@@ -18708,7 +18790,330 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
     if(backBtn) backBtn.addEventListener('click', () => { if(window.plBack && window.plBack()) return; if(!sylBack()) syllabusHide(); });
   })();
 
-  /* ================================================================
+  /* ============================================================
+     MY SYLLABUS — your own plan built from the official syllabus
+     Chapters and subchapters start selected. Untick, add, rename,
+     describe or delete them. Completion is shared with the main
+     syllabus: ticking a topic here ticks it there and the other way
+     round, and a linked chapter is complete when its official
+     chapter is complete. Deleting the plan leaves main progress alone.
+     ============================================================ */
+  const MYS_KEY_BASE = 'cbsh-my-syllabus-v1:';
+  let MYS = null, mysKeyCur = '', mysSaveTimer = null, mysArm = '', mysArmTimer = null, mysFocus = null;
+  const MYS_OPEN = {};
+
+  function mysSeed(){
+    return { v: 1, subjects: SYL_DATA.map(s => ({
+      id: s.id, name: s.name, tag: s.tag || '', lang: s.lang || '', icon: s.icon || '',
+      chapters: s.units.map(u => ({
+        id: s.id + '.' + u.id, t: u.t, m: u.m || '', on: false,
+        subs: u.tp.map((raw, i) => {
+          const p = String(raw).split('|');
+          return { id: s.id + '.' + u.id + '.' + i, t: p[0].trim(), d: (p[1] || '').trim(), on: false };
+        })
+      }))
+    })) };
+  }
+  function mysNewId(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function mysEnsure(){
+    const key = MYS_KEY_BASE + sylUserKey().slice(SYL_KEY_BASE.length);
+    if(MYS && key === mysKeyCur) return;
+    mysKeyCur = key; MYS = null;
+    let raw = null;
+    try{ raw = localStorage.getItem(key); }catch(e){}
+    try{
+      const o = raw ? JSON.parse(raw) : null;
+      if(o && Array.isArray(o.subjects) && o.subjects.every(s => s && Array.isArray(s.chapters))) MYS = o;
+    }catch(e){}
+    if(!MYS) MYS = mysSeed();
+  }
+  function mysSaveNow(){
+    clearTimeout(mysSaveTimer); mysSaveTimer = null;
+    if(!MYS || !mysKeyCur) return;
+    const str = JSON.stringify(MYS);
+    try{ localStorage.setItem(mysKeyCur, str); }catch(e){}
+    try{
+      if(window.storage && typeof window.storage.set === 'function'){
+        const p = window.storage.set(mysKeyCur, str); if(p && p.catch) p.catch(() => {});
+      }
+    }catch(e){}
+  }
+  function mysSave(){ clearTimeout(mysSaveTimer); mysSaveTimer = setTimeout(mysSaveNow, 200); }
+  window.addEventListener('pagehide', () => { if(mysSaveTimer) mysSaveNow(); });
+  function mysDeleteAll(){
+    clearTimeout(mysSaveTimer); mysSaveTimer = null;
+    try{ localStorage.removeItem(mysKeyCur); }catch(e){}
+    try{
+      if(window.storage && typeof window.storage.delete === 'function'){
+        const p = window.storage.delete(mysKeyCur); if(p && p.catch) p.catch(() => {});
+      }
+    }catch(e){}
+    MYS = null; mysKeyCur = ''; Object.keys(MYS_OPEN).forEach(k => { delete MYS_OPEN[k]; });
+  }
+
+  /* ---- completion, shared with the main syllabus ---- */
+  function mysUnitDone(c){ const u = SYL_UNIT[c.id]; return !!u && u.items.length > 0 && sylCount(u.items) === u.items.length; }
+  function mysSubDone(x){ return SYL_IDX[x.id] ? !!SYL.done[x.id] : !!x.done; }
+  function mysChDone(c){ return SYL_UNIT[c.id] ? mysUnitDone(c) : !!c.done; }
+  function mysSetSubDone(x, v){
+    if(SYL_IDX[x.id]){ if(v) SYL.done[x.id] = true; else delete SYL.done[x.id]; sylSave(); }
+    else { x.done = !!v; mysSave(); }
+  }
+  function mysSetChDone(c, v){
+    const u = SYL_UNIT[c.id];
+    if(u){ u.items.forEach(it => { if(v) SYL.done[it.id] = true; else delete SYL.done[it.id]; }); sylSave(); }
+    else { c.done = !!v; }
+    if(v){ c.on = true; c.subs.forEach(x => { x.on = true; }); }
+    c.subs.forEach(x => { if(!SYL_IDX[x.id]) x.done = !!v; });
+    mysSave();
+  }
+
+  /* ---- lookups ---- */
+  function mysFindCh(cid){
+    for(const s of MYS.subjects){ const c = s.chapters.find(x => x.id === cid); if(c) return { s: s, c: c }; }
+    return null;
+  }
+  function mysFindSt(stid){
+    for(const s of MYS.subjects){
+      for(const c of s.chapters){ const x = c.subs.find(y => y.id === stid); if(x) return { s: s, c: c, x: x }; }
+    }
+    return null;
+  }
+  function mysStats(){
+    let ch = 0, chT = 0, st = 0, stT = 0, dn = 0;
+    MYS.subjects.forEach(s => s.chapters.forEach(c => {
+      chT++; if(c.on) ch++;
+      c.subs.forEach(x => { stT++; if(c.on && x.on){ st++; if(mysSubDone(x)) dn++; } });
+    }));
+    return { ch: ch, chT: chT, st: st, stT: stT, dn: dn };
+  }
+  function mysCountHTML(){
+    const k = mysStats();
+    return '<b>' + k.ch + '</b> of ' + k.chT + ' chapters · <b>' + k.st + '</b> of ' + k.stT + ' subchapters · <b>' + k.dn + '</b> done';
+  }
+  function mysArmSet(key){
+    mysArm = key; clearTimeout(mysArmTimer); mysArmTimer = null;
+    if(key) mysArmTimer = setTimeout(() => { mysArm = ''; if(sylVisible() && SYLV.view === 'mine') sylRender(true); }, 3200);
+  }
+
+  /* ---- counts for my plan (selected items only) ---- */
+  let MYSF = 'all';
+  function mysIn(c, x){ return (c.on && x.on) || mysSubDone(x); }
+  function mysSubjectCounts(s){
+    let d = 0, t = 0;
+    s.chapters.forEach(c => { c.subs.forEach(x => { if(!mysIn(c, x)) return; t++; if(mysSubDone(x)) d++; }); });
+    return { d: d, t: t, p: sylPct(d, t) };
+  }
+  function mysAllCounts(){
+    let d = 0, t = 0;
+    MYS.subjects.forEach(s => { const k = mysSubjectCounts(s); d += k.d; t += k.t; });
+    return { d: d, t: t, p: sylPct(d, t) };
+  }
+  function mysChapCounts(c){
+    let d = 0, t = 0;
+    c.subs.forEach(x => { if(!(x.on || mysSubDone(x))) return; t++; if(mysSubDone(x)) d++; });
+    return { d: d, t: t };
+  }
+  function mysPassFilter(c, x){
+    const inc = c.on && x.on, sel = mysIn(c, x);
+    if(MYSF === 'pending') return sel && !mysSubDone(x);
+    if(MYSF === 'done') return sel && mysSubDone(x);
+    if(MYSF === 'off') return !inc;
+    return true;
+  }
+  function mysArmAttr(key){ return mysArm === key; }
+
+  /* ---- render: home (subject cards, like the Syllabus home) ---- */
+  function mysCardHTML(s, i){
+    const k = mysSubjectCounts(s);
+    return '<button class="syl-card syl-s-' + s.id + (k.t && k.p === 100 ? ' complete' : '') + '" type="button" data-act="mys-open" data-sid="' + s.id + '" style="--i:' + i + '">'
+      + '<span class="syl-card-top"><span class="syl-card-ico">' + sylIcon(s.icon) + '</span><span class="syl-card-pct"><b data-count="' + k.p + '">' + k.p + '</b>%</span></span>'
+      + '<span class="syl-card-name"' + (s.lang ? ' lang="' + s.lang + '"' : '') + '>' + sylEsc(s.name) + '</span>'
+      + '<span class="syl-card-tag">' + sylEsc(s.tag || '') + '</span>'
+      + '<span class="syl-bar"><i data-w="' + k.p + '"></i></span>'
+      + '<span class="syl-card-count">' + k.d + ' / ' + k.t + ' topics</span>'
+      + '</button>';
+  }
+  function mysHomeHTML(){
+    mysEnsure();
+    const o = mysAllCounts(), armReset = mysArmAttr('reset'), armAll = mysArmAttr('all');
+    let h = '<button class="syl-crumb" type="button" data-act="home">&lsaquo; Back to overview</button>';
+    h += '<h2 class="syl-sh-name mys-title">My syllabus</h2>';
+    h += '<div class="syl-hero syl-enter" style="--i:0"><div class="syl-hero-ring">' + sylRing(o.p, 118, 9, 'syl-ring-hero')
+      +   '<div class="syl-hero-pct"><b data-count="' + o.p + '">' + o.p + '</b><span>%</span></div></div>'
+      +   '<div class="syl-hero-text"><p class="syl-k">Your own plan</p>'
+      +   '<p class="syl-hero-big"><b data-count="' + o.d + '">' + o.d + '</b><span> / ' + o.t + ' topics</span></p>'
+      +   '<p class="syl-hero-msg">Ticks here and in the main syllabus stay in sync.</p></div></div>';
+    h += '<h2 class="syl-sec syl-enter" style="--i:2">Subjects</h2>';
+    h += '<div class="syl-grid">' + MYS.subjects.map((s, i) => mysCardHTML(s, i + 3)).join('') + '</div>';
+    h += '<div class="syl-foot mys-foot syl-enter" style="--i:11">'
+      + '<button type="button" class="syl-btn syl-btn-ghost' + (armReset ? ' armed' : '') + '" data-act="mys-reset">' + (armReset ? 'Tap again to confirm' : 'Reset to official') + '</button>'
+      + '<button type="button" class="syl-btn mys-danger' + (armAll ? ' armed' : '') + '" data-act="mys-delete-all">' + (armAll ? 'Tap again to delete' : 'Delete my syllabus') + '</button>'
+      + '</div>';
+    return h;
+  }
+
+  /* ---- render: one subject of my plan (like the Syllabus subject page) ---- */
+  function mysRowHTML(c, x){
+    const done = mysSubDone(x), sel = c.on && x.on, armed = mysArmAttr('st|' + x.id);
+    const sub = SYL_IDX[x.id];
+    const lang = sub && sub.s.lang ? ' lang="' + sub.s.lang + '"' : '';
+    return '<li class="syl-row mys-row' + (done ? ' done' : '') + (sel ? '' : ' mys-off') + '" data-st="' + x.id + '">'
+      + '<button type="button" class="mys-inc sm' + (x.on ? ' on' : '') + '" data-act="mys-tick-st" data-st="' + x.id + '" aria-pressed="' + !!x.on + '" aria-label="Include this subchapter in my plan" title="Include in my plan">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.8l4.2 4.2L18.8 7.6"></path></svg></button>'
+      + '<button class="syl-check" type="button" role="checkbox" aria-checked="' + done + '" data-act="mys-tick-done" data-st="' + x.id + '" aria-label="Mark as done">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="syl-tick" d="M5.5 12.8l4.2 4.2L18.8 7.6"></path></svg></button>'
+      + '<div class="syl-row-text">'
+      +   '<input class="mys-in mys-in-st"' + lang + ' type="text" maxlength="160" value="' + sylEsc(x.t) + '" data-mys-f="t" data-ch="' + c.id + '" data-st="' + x.id + '" aria-label="Subchapter name" placeholder="Subchapter name">'
+      +   '<textarea class="mys-desc"' + lang + ' rows="2" maxlength="600" placeholder="Your description of this subchapter…" data-mys-f="d" data-ch="' + c.id + '" data-st="' + x.id + '" aria-label="Subchapter description">' + sylEsc(x.d || '') + '</textarea>'
+      + '</div>'
+      + '<button type="button" class="mys-del' + (armed ? ' armed' : '') + '" data-act="mys-del" data-kind="st" data-ch="' + c.id + '" data-st="' + x.id + '" aria-label="Delete subchapter">' + (armed ? 'Tap again' : '&times;') + '</button>'
+      + '</li>';
+  }
+  function mysUnitHTML(c, i){
+    const open = !!MYS_OPEN[c.id], off = !c.on, uc = mysChapCounts(c), p = sylPct(uc.d, uc.t);
+    const done = mysChDone(c), armed = mysArmAttr('ch|' + c.id);
+    const official = SYL_UNIT[c.id];
+    const no = official ? official.no : '';
+    const lang = official && official.items[0] ? ' lang="' + official.items[0].s.lang + '"' : '';
+    const rows = c.subs.filter(x => mysPassFilter(c, x)).map(x => mysRowHTML(c, x)).join('');
+    return '<section class="syl-unit' + (open ? ' open' : '') + (done ? ' complete' : '') + (off ? ' mys-off' : '') + '" data-ch="' + c.id + '" style="--i:' + Math.min(i, 10) + '">'
+      + '<div class="syl-unit-head mys-uh">'
+      +   '<button type="button" class="mys-inc' + (off ? '' : ' on') + '" data-act="mys-tick-ch" data-ch="' + c.id + '" aria-pressed="' + !off + '" aria-label="Include this chapter in my plan" title="Include in my plan">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.8l4.2 4.2L18.8 7.6"></path></svg></button>'
+      +   '<span class="syl-unit-no">' + sylEsc(no) + '</span>'
+      +   '<span class="syl-unit-main"><input class="mys-in mys-in-ch syl-unit-title"' + lang + ' type="text" maxlength="160" value="' + sylEsc(c.t) + '" data-mys-f="t" data-ch="' + c.id + '" aria-label="Chapter name" placeholder="Chapter name">'
+      +   (c.m ? '<span class="syl-unit-meta">' + sylEsc(c.m) + '</span>' : '') + '</span>'
+      +   '<span class="syl-unit-count"><b>' + uc.d + '</b>/' + uc.t + '</span>'
+      +   '<button type="button" class="mys-icon-btn' + (open ? ' on' : '') + '" data-act="mys-open-ch" data-ch="' + c.id + '" aria-expanded="' + open + '" aria-label="Show or hide subchapters">'
+      +     '<svg class="syl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>'
+      +   '<button type="button" class="mys-del' + (armed ? ' armed' : '') + '" data-act="mys-del" data-kind="ch" data-ch="' + c.id + '" aria-label="Delete chapter">' + (armed ? 'Tap again' : '&times;') + '</button>'
+      + '</div>'
+      + '<div class="syl-bar syl-bar-unit"><i data-w="' + p + '"></i></div>'
+      + '<div class="syl-unit-body"><div class="syl-unit-inner">'
+      +   '<div class="syl-unit-actions">'
+      +     (c.subs.length ? '<button type="button" class="syl-link" data-act="mys-chall" data-ch="' + c.id + '">Mark all done</button><span class="syl-dot">·</span><button type="button" class="syl-link" data-act="mys-chnone" data-ch="' + c.id + '">Clear</button><span class="syl-dot">·</span>' : '')
+      +     '<button type="button" class="syl-link" data-act="mys-add-st" data-ch="' + c.id + '">+ Add subchapter</button></div>'
+      +   '<ul class="syl-topics">' + rows + '</ul>'
+      + '</div></div>'
+      + '</section>';
+  }
+  function mysSubjectPageHTML(sid){
+    mysEnsure();
+    const s = MYS.subjects.find(x => x.id === sid);
+    if(!s){ SYLV.view = 'mine'; return mysHomeHTML(); }
+    const k = mysSubjectCounts(s), f = MYSF;
+    const fi = { all: 0, pending: 1, done: 2, off: 3 }[f] || 0;
+    const lang = s.lang ? ' lang="' + s.lang + '"' : '';
+    let h = '<button class="syl-crumb" type="button" data-act="mys-home">&lsaquo; Subjects</button>';
+    h += '<h2 class="syl-sh-name mys-title">My syllabus</h2>';
+    h += '<header class="syl-sh syl-s-' + s.id + ' syl-enter" style="--i:0">'
+      +   '<span class="syl-sh-ico">' + sylIcon(s.icon) + '</span>'
+      +   '<div class="syl-sh-main"><p class="syl-k">' + sylEsc(s.tag || '') + '</p><h2 class="syl-sh-name"' + lang + '>' + sylEsc(s.name) + '</h2>'
+      +   '<p class="syl-sh-count"><b>' + k.d + '</b> of ' + k.t + ' topics</p></div>'
+      +   '<div class="syl-sh-ring">' + sylRing(k.p, 66, 6, '') + '<span class="syl-sh-pct">' + k.p + '%</span></div>'
+      + '</header>';
+    const filters = [['all', 'All'], ['pending', 'Pending'], ['done', 'Done'], ['off', 'Removed']];
+    h += '<div class="syl-toolbar syl-s-' + s.id + ' syl-enter" style="--i:1">'
+      +   '<div class="syl-seg" style="--idx:' + fi + '" role="tablist">'
+      +     filters.map(a => '<button type="button" role="tab" class="' + (f === a[0] ? 'on' : '') + '" data-act="mys-filter" data-f="' + a[0] + '" aria-selected="' + (f === a[0]) + '">' + a[1] + '</button>').join('')
+      +   '</div>'
+      +   '<div class="syl-tools"><button type="button" class="syl-link" data-act="mys-expand-all">Expand all</button><span class="syl-dot">·</span><button type="button" class="syl-link" data-act="mys-collapse-all">Collapse all</button></div>'
+      + '</div>';
+    h += '<div class="syl-units syl-s-' + s.id + '">';
+    s.chapters.forEach((c, i) => { h += mysUnitHTML(c, i); });
+    h += '</div>';
+    h += '<div class="syl-foot mys-foot syl-enter" style="--i:4"><button type="button" class="syl-btn" data-act="mys-add-ch" data-sid="' + s.id + '">+ Add chapter</button></div>';
+    return h;
+  }
+
+  function mysRefresh(){ mysSave(); sylRender(true); }
+  function mysApplyFocus(){
+    const f = mysFocus; mysFocus = null; if(!f) return;
+    const el = f.ch
+      ? document.querySelector('#syl-root .syl-unit[data-ch="' + f.ch + '"] .mys-in-ch')
+      : document.querySelector('#syl-root .mys-in-st[data-st="' + f.st + '"]');
+    if(el){ el.focus(); try{ el.select(); }catch(e){} el.scrollIntoView({ block: 'center', behavior: SYL_RM ? 'auto' : 'smooth' }); }
+  }
+
+  /* ---- events ---- */
+  function mysClick(e){
+    const t = e.target.closest('[data-act]'); if(!t || !MYS) return false;
+    const act = t.getAttribute('data-act');
+    if(act.indexOf('mys-') !== 0) return false;
+    const cid = t.getAttribute('data-ch'), stid = t.getAttribute('data-st'), sid = t.getAttribute('data-sid');
+    if(act === 'mys-open'){
+      const s = MYS.subjects.find(x => x.id === sid);
+      MYSF = 'all'; Object.keys(MYS_OPEN).forEach(k => { delete MYS_OPEN[k]; });
+      if(s && s.chapters[0]) MYS_OPEN[s.chapters[0].id] = true;
+      sylGo('mine:' + sid);
+    } else if(act === 'mys-home'){
+      sylGo('mine');
+    } else if(act === 'mys-filter'){
+      MYSF = t.getAttribute('data-f') || 'all'; sylRender(true);
+    } else if(act === 'mys-tick-ch'){
+      const f = mysFindCh(cid); if(f){ f.c.on = !f.c.on; mysRefresh(); }
+    } else if(act === 'mys-tick-st'){
+      const f = mysFindSt(stid); if(f){ f.x.on = !f.x.on; mysRefresh(); }
+    } else if(act === 'mys-tick-done'){
+      const f = mysFindSt(stid); if(f){ const v = !mysSubDone(f.x); if(v){ f.x.on = true; f.c.on = true; } mysSetSubDone(f.x, v); mysRefresh(); }
+    } else if(act === 'mys-chall' || act === 'mys-chnone'){
+      const f = mysFindCh(cid); if(f){ mysSetChDone(f.c, act === 'mys-chall'); mysRefresh(); }
+    } else if(act === 'mys-open-ch'){
+      MYS_OPEN[cid] = !MYS_OPEN[cid]; sylRender(true);
+    } else if(act === 'mys-expand-all'){
+      const s = MYS.subjects.find(x => x.id === String(SYLV.view).slice(5));
+      (s ? [s] : MYS.subjects).forEach(x => x.chapters.forEach(c => { MYS_OPEN[c.id] = true; })); sylRender(true);
+    } else if(act === 'mys-collapse-all'){
+      Object.keys(MYS_OPEN).forEach(k => { delete MYS_OPEN[k]; }); sylRender(true);
+    } else if(act === 'mys-add-ch'){
+      const s = MYS.subjects.find(x => x.id === sid);
+      if(s){
+        const c = { id: mysNewId(), t: 'New chapter', m: '', on: true, subs: [] };
+        s.chapters.push(c); MYS_OPEN[c.id] = true; mysFocus = { ch: c.id }; mysRefresh(); mysApplyFocus();
+      }
+    } else if(act === 'mys-add-st'){
+      const f = mysFindCh(cid);
+      if(f){
+        const x = { id: mysNewId(), t: 'New subchapter', d: '', on: true };
+        f.c.subs.push(x); MYS_OPEN[f.c.id] = true; mysFocus = { st: x.id }; mysRefresh(); mysApplyFocus();
+      }
+    } else if(act === 'mys-del'){
+      const isCh = t.getAttribute('data-kind') === 'ch';
+      const key = isCh ? 'ch|' + cid : 'st|' + stid;
+      if(mysArm !== key){ mysArmSet(key); sylRender(true); return true; }
+      mysArmSet('');
+      if(isCh){ const f = mysFindCh(cid); if(f) f.s.chapters = f.s.chapters.filter(c => c.id !== cid); }
+      else { const f = mysFindSt(stid); if(f) f.c.subs = f.c.subs.filter(x => x.id !== stid); }
+      mysRefresh();
+    } else if(act === 'mys-reset'){
+      if(mysArm !== 'reset'){ mysArmSet('reset'); sylRender(true); return true; }
+      mysArmSet('');
+      MYS = mysSeed(); Object.keys(MYS_OPEN).forEach(k => { delete MYS_OPEN[k]; });
+      mysSaveNow(); sylRender(true);
+      sylToast('Back to the official syllabus');
+    } else if(act === 'mys-delete-all'){
+      if(mysArm !== 'all'){ mysArmSet('all'); sylRender(true); return true; }
+      mysArmSet('');
+      mysDeleteAll();
+      sylGo('home');
+      sylToast('Your virtual syllabus is deleted');
+    }
+    return true;
+  }
+  function mysInput(e){
+    const t = e.target;
+    const f = t && t.getAttribute && t.getAttribute('data-mys-f');
+    if(!f || !MYS) return false;
+    const stid = t.getAttribute('data-st'), cid = t.getAttribute('data-ch');
+    const v = String(t.value).slice(0, f === 'd' ? 600 : 160);
+    if(stid){ const x = mysFindSt(stid); if(x) x.x[f] = v; }
+    else { const c = mysFindCh(cid); if(c) c.c[f] = v; }
+    mysSave();
+    return true;
+  }
+
+/* ================================================================
      PLANNER — Mission JEET · Drona JEE 2.0 2027 (Lecture + Test planner)
      Lives inside the Syllabus page, behind the Syllabus | Planner switch.
      ================================================================ */
