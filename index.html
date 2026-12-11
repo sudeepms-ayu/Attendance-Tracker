@@ -16,7 +16,16 @@
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="CBSH Attendance Tracker">
 <meta property="og:description" content="Your School Life, Finally Organized. Track Attendance, Timetables, Homework, Exam Countdowns, and Holidays — All In One Calm, Ad-Free App.">
-<meta property="og:image" content="https://cbsh-attendancetracker.vercel.app/favicon.png">
+<meta property="og:image" content="https://cbsh-attendancetracker.vercel.app/og-banner.jpg">
+<meta property="og:image:secure_url" content="https://cbsh-attendancetracker.vercel.app/og-banner.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CBSH Attendance Tracker logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CBSH Attendance Tracker">
+<meta name="twitter:description" content="Your School Life, Finally Organized. Track Attendance, Timetables, Homework, Exam Countdowns, and Holidays — All In One Calm, Ad-Free App.">
+<meta name="twitter:image" content="https://cbsh-attendancetracker.vercel.app/og-banner.jpg">
 <meta property="og:url" content="https://cbsh-attendancetracker.vercel.app/">
 <meta property="og:type" content="website">
 <script type="application/ld+json">
@@ -176,7 +185,7 @@
   body{
     margin:0;
     background: radial-gradient(ellipse at top, var(--paper) 0%, var(--paper-soft) 100%);
-    background-attachment: fixed;
+    background-attachment: scroll;
     color: var(--ink);
     font-family: 'Lora', serif;
     min-height:100vh;
@@ -184,7 +193,7 @@
   }
   body.tt-mode{
     background: linear-gradient(180deg, var(--tt-bg-top) 0%, var(--tt-bg-mid) 45%, var(--tt-bg-bottom) 100%);
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
   /* ---- Premium page/section entrance motion ---- */
@@ -8124,6 +8133,14 @@ body{ -webkit-overflow-scrolling:touch; overscroll-behavior-y:none; }
   .syl-row .mys-desc:focus{ border-color: rgb(var(--gold-rgb)); }
   .syl-row .mys-in-st{ width:100%; font-size:14.5px; }
   .syl-row .mys-del{ align-self:start; margin-top:2px; }
+</style>
+<style id="perf-css">
+  /* Long lists: skip layout and paint for chapter cards that are off screen */
+  .syl-unit{ content-visibility:auto; contain-intrinsic-size: auto 96px; }
+  /* While the page is scrolling, drop blur effects (they are the costliest to redraw) */
+  html.perf-scrolling *, html.perf-scrolling *::before, html.perf-scrolling *::after{
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
 </style>
 </head>
 <body>
@@ -18998,6 +19015,17 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
       + '</div></div>'
       + '</section>';
   }
+  function mysSubjectHeaderHTML(s){
+    const k = mysSubjectCounts(s), lang = s.lang ? ' lang="' + s.lang + '"' : '';
+    let h = '';
+    h += '<header class="syl-sh syl-s-' + s.id + ' syl-enter" style="--i:0">'
+      +   '<span class="syl-sh-ico">' + sylIcon(s.icon) + '</span>'
+      +   '<div class="syl-sh-main"><p class="syl-k">' + sylEsc(s.tag || '') + '</p><h2 class="syl-sh-name"' + lang + '>' + sylEsc(s.name) + '</h2>'
+      +   '<p class="syl-sh-count"><b>' + k.d + '</b> of ' + k.t + ' topics</p></div>'
+      +   '<div class="syl-sh-ring">' + sylRing(k.p, 66, 6, '') + '<span class="syl-sh-pct">' + k.p + '%</span></div>'
+      + '</header>';
+    return h;
+  }
   function mysSubjectPageHTML(sid){
     mysEnsure();
     const s = MYS.subjects.find(x => x.id === sid);
@@ -19007,12 +19035,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
     const lang = s.lang ? ' lang="' + s.lang + '"' : '';
     let h = '<button class="syl-crumb" type="button" data-act="mys-home">&lsaquo; Subjects</button>';
     h += '<h2 class="syl-sh-name mys-title">My syllabus</h2>';
-    h += '<header class="syl-sh syl-s-' + s.id + ' syl-enter" style="--i:0">'
-      +   '<span class="syl-sh-ico">' + sylIcon(s.icon) + '</span>'
-      +   '<div class="syl-sh-main"><p class="syl-k">' + sylEsc(s.tag || '') + '</p><h2 class="syl-sh-name"' + lang + '>' + sylEsc(s.name) + '</h2>'
-      +   '<p class="syl-sh-count"><b>' + k.d + '</b> of ' + k.t + ' topics</p></div>'
-      +   '<div class="syl-sh-ring">' + sylRing(k.p, 66, 6, '') + '<span class="syl-sh-pct">' + k.p + '%</span></div>'
-      + '</header>';
+    h += mysSubjectHeaderHTML(s);
     const filters = [['all', 'All'], ['pending', 'Pending'], ['done', 'Done'], ['off', 'Removed']];
     h += '<div class="syl-toolbar syl-s-' + s.id + ' syl-enter" style="--i:1">'
       +   '<div class="syl-seg" style="--idx:' + fi + '" role="tablist">'
@@ -19028,6 +19051,19 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
   }
 
   function mysRefresh(){ mysSave(); sylRender(true); }
+  function mysRefreshUnit(cid){
+    mysSave();
+    const v = String(SYLV.view), root = sylRoot();
+    if(!root || v.indexOf('mine:') !== 0){ sylRender(true); return; }
+    const s = MYS.subjects.find(x => x.id === v.slice(5)), f = mysFindCh(cid);
+    const sec = root.querySelector('.syl-unit[data-ch="' + cid + '"]'), sh = root.querySelector('header.syl-sh');
+    if(!s || !f || !sec || !sh){ sylRender(true); return; }
+    const tu = document.createElement('template'); tu.innerHTML = mysUnitHTML(f.c, s.chapters.indexOf(f.c)).trim();
+    const newSec = tu.content.firstElementChild; sec.replaceWith(newSec);
+    const th = document.createElement('template'); th.innerHTML = mysSubjectHeaderHTML(s).trim();
+    const newSh = th.content.firstElementChild; sh.replaceWith(newSh);
+    sylAnimateIn(newSec); sylAnimateIn(newSh);
+  }
   function mysApplyFocus(){
     const f = mysFocus; mysFocus = null; if(!f) return;
     const el = f.ch
@@ -19052,15 +19088,15 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
     } else if(act === 'mys-filter'){
       MYSF = t.getAttribute('data-f') || 'all'; sylRender(true);
     } else if(act === 'mys-tick-ch'){
-      const f = mysFindCh(cid); if(f){ f.c.on = !f.c.on; mysRefresh(); }
+      const f = mysFindCh(cid); if(f){ f.c.on = !f.c.on; mysRefreshUnit(f.c.id); }
     } else if(act === 'mys-tick-st'){
-      const f = mysFindSt(stid); if(f){ f.x.on = !f.x.on; mysRefresh(); }
+      const f = mysFindSt(stid); if(f){ f.x.on = !f.x.on; mysRefreshUnit(f.c.id); }
     } else if(act === 'mys-tick-done'){
-      const f = mysFindSt(stid); if(f){ const v = !mysSubDone(f.x); if(v){ f.x.on = true; f.c.on = true; } mysSetSubDone(f.x, v); mysRefresh(); }
+      const f = mysFindSt(stid); if(f){ const v = !mysSubDone(f.x); if(v){ f.x.on = true; f.c.on = true; } mysSetSubDone(f.x, v); mysRefreshUnit(f.c.id); }
     } else if(act === 'mys-chall' || act === 'mys-chnone'){
-      const f = mysFindCh(cid); if(f){ mysSetChDone(f.c, act === 'mys-chall'); mysRefresh(); }
+      const f = mysFindCh(cid); if(f){ mysSetChDone(f.c, act === 'mys-chall'); mysRefreshUnit(f.c.id); }
     } else if(act === 'mys-open-ch'){
-      MYS_OPEN[cid] = !MYS_OPEN[cid]; sylRender(true);
+      MYS_OPEN[cid] = !MYS_OPEN[cid]; mysRefreshUnit(cid);
     } else if(act === 'mys-expand-all'){
       const s = MYS.subjects.find(x => x.id === String(SYLV.view).slice(5));
       (s ? [s] : MYS.subjects).forEach(x => x.chapters.forEach(c => { MYS_OPEN[c.id] = true; })); sylRender(true);
@@ -19076,7 +19112,7 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
       const f = mysFindCh(cid);
       if(f){
         const x = { id: mysNewId(), t: 'New subchapter', d: '', on: true };
-        f.c.subs.push(x); MYS_OPEN[f.c.id] = true; mysFocus = { st: x.id }; mysRefresh(); mysApplyFocus();
+        f.c.subs.push(x); MYS_OPEN[f.c.id] = true; mysFocus = { st: x.id }; mysRefreshUnit(f.c.id); mysApplyFocus();
       }
     } else if(act === 'mys-del'){
       const isCh = t.getAttribute('data-kind') === 'ch';
@@ -19084,8 +19120,8 @@ overlay.querySelector('#hg-greet-view').addEventListener('click', () => {
       if(mysArm !== key){ mysArmSet(key); sylRender(true); return true; }
       mysArmSet('');
       if(isCh){ const f = mysFindCh(cid); if(f) f.s.chapters = f.s.chapters.filter(c => c.id !== cid); }
-      else { const f = mysFindSt(stid); if(f) f.c.subs = f.c.subs.filter(x => x.id !== stid); }
-      mysRefresh();
+      else { const f = mysFindSt(stid); if(f){ f.c.subs = f.c.subs.filter(x => x.id !== stid); mysRefreshUnit(f.c.id); } }
+      if(isCh) mysRefresh();
     } else if(act === 'mys-reset'){
       if(mysArm !== 'reset'){ mysArmSet('reset'); sylRender(true); return true; }
       mysArmSet('');
@@ -34720,6 +34756,16 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     if(S.data){ build(); render(); }
     geoAllowed().then(function(ok){ if(ok || S.loc) refresh(true); });
   }, 2500);
+})();
+</script>
+<script id="perf-js">
+(function(){
+  var root = document.documentElement, timer = 0, on = false;
+  window.addEventListener('scroll', function(){
+    if(!on){ on = true; root.classList.add('perf-scrolling'); }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ on = false; root.classList.remove('perf-scrolling'); }, 150);
+  }, { passive: true, capture: true });
 })();
 </script>
 </body>
