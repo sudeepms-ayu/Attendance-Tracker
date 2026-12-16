@@ -38068,6 +38068,11 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='range')))return;
     if(e.key==='f'||e.key==='F'){e.preventDefault();if(!e.repeat)full();}
     else if(e.key==='Escape'&&box.classList.contains('full')){e.preventDefault();leaveFull();normal();}
+    else if(e.key===' '||e.code==='Space'){
+      e.preventDefault();
+      if(t&&t.tagName==='BUTTON')t.blur(); /* so the space is not also pressed on the focused button */
+      if(!e.repeat){if(v.paused)play();else v.pause();wake();}
+    }
     else if((e.key==='['||e.key===']')&&!sliding){
       e.preventDefault();
       setRate(Math.round(v.playbackRate*4)/4+(e.key===']'?.25:-.25));
@@ -38299,6 +38304,9 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
 .dvol b{width:42px;text-align:right;font-variant-numeric:tabular-nums}
 }
 @media (prefers-reduced-motion:reduce){.dvol,.dvol.show,.dvol-t i{transition:none}}
+</style>
+<style id="rq-clear">
+@media (max-width:859px){#app-view.wrap,#home-view.wrap{padding-top:78px}}
 </style>
 </body>
 </html>
