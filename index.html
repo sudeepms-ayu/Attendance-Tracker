@@ -9533,7 +9533,9 @@ body.dark #sv-url, body.dark .sv-in{ color-scheme:dark; }
     <div class="sv-frame loading" id="sv-frame"><div class="sv-skel"><span class="sv-spin"></span></div><div class="sv-mount" id="sv-mount"></div></div>
     <h2 class="sv-vt" id="sv-vt"></h2>
     <p class="sv-va" id="sv-va"></p>
-    <div class="sv-speed" id="sv-speed"><span>Speed</span><button class="sv-chip" data-r="0.75" type="button">0.75×</button><button class="sv-chip on" data-r="1" type="button">1×</button><button class="sv-chip" data-r="1.25" type="button">1.25×</button><button class="sv-chip" data-r="1.5" type="button">1.5×</button><button class="sv-chip" data-r="2" type="button">2×</button></div>
+    <div class="sv-speed" id="sv-speed"><span>Speed</span><button class="sv-chip" data-r="0.75" type="button">0.75×</button><button class="sv-chip on" data-r="1" type="button">1×</button><button class="sv-chip" data-r="1.25" type="button">1.25×</button><button class="sv-chip" data-r="1.5" type="button">1.5×</button><button class="sv-chip" data-r="2" type="button">2×</button><button class="sv-chip" data-r="2.25" type="button">2.25×</button><button class="sv-chip" data-r="2.5" type="button">2.5×</button><button class="sv-chip" data-r="3" type="button">3×</button><button class="sv-chip" data-r="3.5" type="button">3.5×</button><button class="sv-chip" data-r="4" type="button">4×</button></div>
+    <button class="sv-loop" id="sv-loop" type="button" role="switch" aria-checked="false"><span>Loop video</span><i></i></button>
+    <p class="sv-q">Quality: tap <b>⚙</b> on the video, then <b>Quality</b>.</p>
     <a class="sv-link" id="sv-yt" target="_blank" rel="noopener">Open on YouTube &rsaquo;</a>
   </section>
   <section class="sv-card" id="sv-notes-card" hidden>
@@ -28784,7 +28786,7 @@ body.attendance-page-active .stage-glow,body.attendance-page-active .stage-grain
 <script id="premium-updates-script">
 ;(()=>{
  const root=document.documentElement, fine=matchMedia('(pointer:fine)').matches;
- if(fine){let tx=0,ty=0,cx=0,cy=0,raf=0;addEventListener('pointermove',e=>{tx=(e.clientX-innerWidth/2)*.12;ty=(e.clientY-innerHeight/2)*.12;if(!raf)raf=requestAnimationFrame(function tick(){cx+=(tx-cx)*.09;cy+=(ty-cy)*.09;root.style.setProperty('--ambient-x',cx.toFixed(1)+'px');root.style.setProperty('--ambient-y',cy.toFixed(1)+'px');root.style.setProperty('--ambient-xb',(-cx*.72).toFixed(1)+'px');root.style.setProperty('--ambient-yb',(-cy*.72).toFixed(1)+'px');raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.2)?requestAnimationFrame(tick):0})},{passive:true})}
+ if(fine&&innerWidth<860){let tx=0,ty=0,cx=0,cy=0,raf=0;addEventListener('pointermove',e=>{tx=(e.clientX-innerWidth/2)*.12;ty=(e.clientY-innerHeight/2)*.12;if(!raf)raf=requestAnimationFrame(function tick(){cx+=(tx-cx)*.09;cy+=(ty-cy)*.09;root.style.setProperty('--ambient-x',cx.toFixed(1)+'px');root.style.setProperty('--ambient-y',cy.toFixed(1)+'px');root.style.setProperty('--ambient-xb',(-cx*.72).toFixed(1)+'px');root.style.setProperty('--ambient-yb',(-cy*.72).toFixed(1)+'px');raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.2)?requestAnimationFrame(tick):0})},{passive:true})}
  function visible(el){return el&&getComputedStyle(el).display!=='none'}
  function sync(){const auth=document.getElementById('auth-view'),app=document.getElementById('app-view'),reg=document.getElementById('register-view'),menu=document.getElementById('menu-dropdown');document.body.classList.toggle('attendance-page-active',visible(auth)||(visible(app)&&visible(reg)));document.body.classList.toggle('menu-mobile-open',!!(menu&&menu.classList.contains('open')&&innerWidth<860))}
  const mo=new MutationObserver(sync);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['style','class']});addEventListener('resize',sync,{passive:true});sync();
@@ -37032,7 +37034,8 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
   var KEY = 'cbsh-study-videos-v1';
   var $ = function(id){ return document.getElementById(id); };
   var view = $('studyvid-view'); if(!view) return;
-  var lib = [], cur = null, player = null, apiReady = false, apiP = null, poll = 0, tok = 0, lastSave = 0, rate = 1, tt = 0;
+  var lib = [], cur = null, player = null, apiReady = false, apiP = null, poll = 0, tok = 0, lastSave = 0, rate = 1, tt = 0, loop = false;
+  try{ loop = localStorage.getItem('cbsh-sv-loop') === '1'; }catch(e){}
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function load(){ try{ var a = JSON.parse(localStorage.getItem(KEY) || '[]'); lib = Array.isArray(a) ? a.filter(function(x){ return x && /^[\w-]{11}$/.test(x.id); }) : []; }catch(e){ lib = []; } lib.forEach(function(x){ if(!Array.isArray(x.notes)) x.notes = []; }); }
@@ -37124,7 +37127,8 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
       if(myTok !== tok) return;
       player = new window.YT.Player(ifr.id, { events: {
         onReady: function(){ if(myTok !== tok) return; apiReady = true; frameReady(); try{ player.setPlaybackRate(rate); }catch(e){} startPoll(); updateSpeedUI(); },
-        onStateChange: function(e){ if(myTok === tok && (e.data === 2 || e.data === 0)) store(true); },
+        onStateChange: function(e){ if(myTok !== tok) return; if(e.data === 0 && loop){ player.seekTo(0, true); player.playVideo(); return; } if(e.data === 2 || e.data === 0) store(true); },
+        onPlaybackRateChange: function(e){ if(myTok === tok){ rate = e.data; updateSpeedUI(); } },
         onError: function(){ if(myTok === tok){ frameReady(); showErr('YouTube won’t play this video here (the owner may have blocked embedding). Use “Open on YouTube”.'); } }
       } });
     }).catch(function(){ updateSpeedUI(); });
@@ -37270,7 +37274,17 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
   $('sv-speed').addEventListener('click', function(e){
     var b = e.target.closest('.sv-chip'); if(!b) return;
     if(!apiReady || !player){ toast(HTTP ? 'Speed control isn’t available for this video right now' : 'Speed, resume and live timestamps work on the website: cbsh-attendancetracker.vercel.app'); return; }
-    rate = +b.getAttribute('data-r'); try{ player.setPlaybackRate(rate); }catch(err){} updateSpeedUI();
+    var want = +b.getAttribute('data-r'); rate = want; try{ player.setPlaybackRate(want); }catch(err){} updateSpeedUI();
+    clearTimeout(lb.rt); lb.rt = setTimeout(function(){
+      var got = want; try{ got = player.getPlaybackRate(); }catch(err){}
+      if(got !== want){ rate = got; updateSpeedUI(); toast('YouTube didn’t allow ' + want + '× here — playing at ' + got + '×'); }
+    }, 900);
+  });
+  var lb = $('sv-loop'); lb.setAttribute('aria-checked', loop);
+  lb.addEventListener('click', function(){
+    loop = !loop; lb.setAttribute('aria-checked', loop);
+    try{ localStorage.setItem('cbsh-sv-loop', loop ? '1' : '0'); }catch(e){}
+    toast(!HTTP ? 'Loop works on the website version' : loop ? 'Loop on' : 'Loop off');
   });
   $('sv-yt').addEventListener('click', function(){ var t = now(); if(t != null && cur) this.href = 'https://www.youtube.com/watch?v=' + cur.id + '&t=' + Math.floor(t) + 's'; });
   $('sv-notes').addEventListener('click', function(e){
@@ -37291,5 +37305,37 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
   window.addEventListener('pagehide', function(){ store(true); });
 })();
 </script>
+<style id="pc-fullscreen">
+@media (min-width:860px){
+ html,body{width:100%;min-height:100%}
+ body,body.tt-mode{padding:0!important;background:var(--paper)!important}
+ body.tt-mode{background:var(--tt-card)!important}
+ body::before,body::after{content:none!important}
+ .stage-glow,.stage-grain,.hm-bg{display:none!important}
+ .wrap,body.tt-mode .wrap{max-width:none!important;width:100%;margin:0!important;padding:84px clamp(32px,6vw,120px) 48px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:pcIn .28s ease-out both!important}
+ .wrap::before,.wrap::after{display:none!important}
+ footer{max-width:none!important}
+ .menu-wrap::before,.wtd-bg,.cm-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .wtd-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+ #subject-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px;align-items:start}
+ #subject-list>*{margin:0!important}
+ .wtd-list>*,.subject-card{transition:transform .18s ease-out,border-color .18s ease-out!important}
+ .wtd-list>*:hover,.subject-card:hover{transform:translateY(-3px)}
+}
+@keyframes pcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (min-width:860px) and (prefers-reduced-motion:reduce){.wrap{animation:none!important}.wtd-list>*,.subject-card{transition:none!important}}
+</style>
+<style id="sv-extra">
+#sv-speed{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#sv-speed>span{grid-column:1/-1}
+#sv-speed .sv-chip{padding:5px 2px;transition:background .25s ease,color .25s ease,transform .2s cubic-bezier(.34,1.56,.64,1)}
+.sv-loop{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:46px;margin:4px 0 8px;padding:8px 14px;font:600 14px 'Lora',serif;color:var(--ink);background:transparent;border:1px solid rgba(var(--ink-rgb),.22);border-radius:14px;cursor:pointer}
+.sv-loop i{position:relative;width:44px;height:26px;border-radius:99px;background:rgba(var(--ink-rgb),.22);transition:background .25s}
+.sv-loop i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sv-loop[aria-checked="true"] i{background:var(--gold)}
+.sv-loop[aria-checked="true"] i::after{transform:translateX(18px)}
+.sv-q{margin:0 0 10px;font-size:12.5px;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){#sv-speed .sv-chip,.sv-loop i,.sv-loop i::after{transition:none}}
+</style>
 </body>
 </html>
