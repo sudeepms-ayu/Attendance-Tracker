@@ -37114,7 +37114,7 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     if(on && !sp){ sp = document.createElement('div'); sp.id = 'sv-pop-space'; sp.style.height = f.offsetHeight + 'px'; f.parentNode.insertBefore(sp, f); }
     if(!on && sp) sp.remove();
     document.body.classList.toggle('sv-popped', on);
-    if(on){ var vw = document.documentElement.clientWidth; box = box || { w:Math.min(356, vw - 20), h:200, x:vw, y:10 }; place(); f.classList.add('sv-appear'); setTimeout(function(){ f.classList.remove('sv-appear'); }, 350); }
+    if(on){ var vw = document.documentElement.clientWidth; box = box || { w:200, h:200, x:vw, y:10 }; place(); f.classList.add('sv-appear'); setTimeout(function(){ f.classList.remove('sv-appear'); }, 350); }
     else { f.style.translate = f.style.width = f.style.height = f.style.scale = f.style.opacity = ''; f.classList.remove('sv-glide','sv-appear'); $('sv-popbar').classList.remove('sv-glide'); $('sv-drop').classList.remove('show','hot'); }
     b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? 'Close pop-up' : 'Pop-up view';
   }
