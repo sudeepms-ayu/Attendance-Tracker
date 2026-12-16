@@ -9530,16 +9530,12 @@ body.dark #sv-url, body.dark .sv-in{ color-scheme:dark; }
     <p class="sv-err" id="sv-err" role="alert"></p>
   </section>
   <section class="sv-card sv-player" id="sv-player-card" hidden>
-    <div class="sv-frame loading" id="sv-frame"><div class="sv-skel"><span class="sv-spin"></span></div><div class="sv-mount" id="sv-mount"></div><div id="sv-grip" aria-label="Drag to move, pinch to resize, tap to pause"></div></div>
-    <div id="sv-popbar" role="toolbar" aria-label="Pop-up controls"><button type="button" data-p="back" aria-label="Back 10 seconds">−10s</button><button type="button" data-p="play" aria-label="Play or pause">⏯</button><button type="button" data-p="fwd" aria-label="Forward 10 seconds">+10s</button><button type="button" data-p="close" aria-label="Close pop-up">✕</button></div>
-    <div id="sv-drop" aria-hidden="true">✕</div>
-    <button class="sv-mark" id="sv-mark" type="button" aria-label="Bookmark this moment" title="Bookmark this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+    <div class="sv-frame loading" id="sv-frame"><div class="sv-skel"><span class="sv-spin"></span></div><div class="sv-mount" id="sv-mount"></div></div>
+            <button class="sv-mark" id="sv-mark" type="button" aria-label="Bookmark this moment" title="Bookmark this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
     <h2 class="sv-vt" id="sv-vt"></h2>
     <p class="sv-va" id="sv-va"></p>
     <div class="sv-speed" id="sv-speed"><span>Speed</span><button class="sv-chip" data-r="0.75" type="button">0.75×</button><button class="sv-chip on" data-r="1" type="button">1×</button><button class="sv-chip" data-r="1.25" type="button">1.25×</button><button class="sv-chip" data-r="1.5" type="button">1.5×</button><button class="sv-chip" data-r="2" type="button">2×</button></div>
-    <button class="sv-loop" id="sv-pop" type="button" aria-pressed="false"><span>Pop-up view</span></button>
-    <button class="sv-loop" id="sv-barsw" type="button" role="switch" aria-checked="false"><span>Pop-up control bar</span><i></i></button>
-    <button class="sv-loop" id="sv-loop" type="button" role="switch" aria-checked="false"><span>Loop video</span><i></i></button>
+            <button class="sv-loop" id="sv-loop" type="button" role="switch" aria-checked="false"><span>Loop video</span><i></i></button>
     <p class="sv-q">Quality: tap <b>⚙</b> on the video, then <b>Quality</b>.</p>
     <a class="sv-link" id="sv-yt" target="_blank" rel="noopener">Open on YouTube &rsaquo;</a>
   </section>
@@ -37094,32 +37090,7 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     apiP.catch(function(){ apiP = null; });
     return apiP;
   }
-  var box = null;
-  function fit(free){
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight, extra = $('sv-popbar').classList.contains('on') ? 54 : 6;
-    box.w = Math.max(200, Math.min(box.w, vw - 12));
-    box.h = Math.max(200, Math.min(box.h, Math.max(200, vh * .7)));
-    if(free) return;   /* while a finger is down it may travel to the cross */
-    box.x = Math.max(6, Math.min(box.x, vw - box.w - 6));
-    box.y = Math.max(6, Math.min(box.y, vh - box.h - extra));
-  }
-  function paint(){
-    var f = $('sv-frame'), bar = $('sv-popbar');
-    f.style.translate = box.x + 'px ' + box.y + 'px'; f.style.width = bar.style.width = box.w + 'px'; f.style.height = box.h + 'px';
-    bar.style.translate = box.x + 'px ' + (box.y + box.h + 4) + 'px';
-  }
-  function place(){ fit(); paint(); }
-  function setPop(on){
-    var f = $('sv-frame'), b = $('sv-pop'), sp = $('sv-pop-space');
-    if(on && !sp){ sp = document.createElement('div'); sp.id = 'sv-pop-space'; sp.style.height = f.offsetHeight + 'px'; f.parentNode.insertBefore(sp, f); }
-    if(!on && sp) sp.remove();
-    document.body.classList.toggle('sv-popped', on);
-    if(on){ var vw = document.documentElement.clientWidth; box = box || { w:200, h:200, x:vw, y:10 }; place(); f.classList.add('sv-appear'); setTimeout(function(){ f.classList.remove('sv-appear'); }, 350); }
-    else { f.style.translate = f.style.width = f.style.height = f.style.scale = f.style.opacity = ''; f.classList.remove('sv-glide','sv-appear'); $('sv-popbar').classList.remove('sv-glide'); $('sv-drop').classList.remove('show','hot'); }
-    b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? 'Close pop-up' : 'Pop-up view';
-  }
   function destroyPlayer(){
-    setPop(false);
     clearInterval(poll); poll = 0; apiReady = false;
     try{ if(player && player.destroy) player.destroy(); }catch(e){}
     player = null;
@@ -37315,7 +37286,6 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
       if(got !== want){ rate = got; updateSpeedUI(); toast('YouTube didn’t allow ' + want + '× here — playing at ' + got + '×'); }
     }, 900);
   });
-  $('sv-pop').addEventListener('click', function(){ setPop(!document.body.classList.contains('sv-popped')); });
   $('sv-mark').addEventListener('click', function(){
     var b = this, t = now();
     if(!cur || t == null){ toast('Bookmark works once the video has loaded on the website'); return; }
@@ -37325,82 +37295,6 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     save(); renderNotes(); toast('Bookmarked ' + fmt(t));
     b.classList.add('gone'); setTimeout(function(){ b.classList.remove('gone'); }, 1500);
   });
-  (function(){
-    var grip = $('sv-grip'), bar = $('sv-popbar'), sw = $('sv-barsw'), drop = $('sv-drop'), f = $('sv-frame');
-    var pts = {}, g = null, tap = null, raf = 0, hot = false;
-    var on = false; try{ on = localStorage.getItem('cbsh-sv-bar') === '1'; }catch(e){}
-    function showBar(){ bar.classList.toggle('on', on); sw.setAttribute('aria-checked', on); }
-    showBar();
-    sw.addEventListener('click', function(){
-      on = !on; try{ localStorage.setItem('cbsh-sv-bar', on ? '1' : '0'); }catch(e){}
-      showBar(); if(document.body.classList.contains('sv-popped')) place();
-    });
-    function popped(){ return document.body.classList.contains('sv-popped'); }
-    function toggle(){
-      if(!apiReady || !player){ toast('Pause works once the video has loaded on the website'); return; }
-      if(player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo();
-    }
-    function glide(v){ f.classList.toggle('sv-glide', v); bar.classList.toggle('sv-glide', v); }
-    function mid(){
-      var a = Object.keys(pts).map(function(k){ return pts[k]; }), p = a[0], q = a[1] || a[0];
-      return { n:a.length, x:(p.x + q.x) / 2, y:(p.y + q.y) / 2, d:Math.hypot(p.x - q.x, p.y - q.y) };
-    }
-    function rebase(){ var m = mid(); g = m.n ? { m:m, x:box.x, y:box.y, w:box.w, h:box.h } : null; }
-    function frame(){
-      raf = 0; if(!g || !popped()) return;
-      var m = mid();
-      if(m.n > 1 && g.m.d > 0){
-        var k = m.d / g.m.d; box.w = g.w * k; box.h = g.h * k; fit(true);
-        box.x = m.x - (g.m.x - g.x) * box.w / g.w; box.y = m.y - (g.m.y - g.y) * box.h / g.h;
-      } else { box.x = g.x + m.x - g.m.x; box.y = g.y + m.y - g.m.y; }
-      var r = drop.getBoundingClientRect();
-      var near = m.n === 1 && Math.hypot(m.x - (r.left + r.width / 2), m.y - (r.top + r.height / 2)) < 80;
-      if(near !== hot){ hot = near; drop.classList.toggle('hot', hot); if(hot){ try{ navigator.vibrate(12); }catch(e){} } }
-      f.style.scale = hot ? '.6' : ''; f.style.opacity = hot ? '.7' : '';
-      paint();
-    }
-    grip.addEventListener('pointerdown', function(e){
-      e.preventDefault(); grip.setPointerCapture(e.pointerId); glide(false);
-      var first = !Object.keys(pts).length;
-      pts[e.pointerId] = { x:e.clientX, y:e.clientY };
-      tap = first ? { x:e.clientX, y:e.clientY, t:Date.now() } : null;
-      rebase();
-    });
-    grip.addEventListener('pointermove', function(e){
-      if(!pts[e.pointerId]) return;
-      pts[e.pointerId] = { x:e.clientX, y:e.clientY };
-      if(tap){ if(Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8) return; tap = null; }
-      drop.classList.add('show');
-      if(!raf) raf = requestAnimationFrame(frame);
-    });
-    function up(e){
-      if(!pts[e.pointerId]) return;
-      if(raf){ cancelAnimationFrame(raf); frame(); }
-      delete pts[e.pointerId];
-      if(Object.keys(pts).length){ rebase(); return; }
-      g = null; drop.classList.remove('show', 'hot');
-      if(!popped()) return;
-      if(hot && e.type === 'pointerup'){
-        hot = false; glide(true); f.style.scale = '0'; f.style.opacity = '0';
-        setTimeout(dismiss, 280); return;
-      }
-      hot = false; f.style.scale = f.style.opacity = '';
-      if(tap && e.type === 'pointerup' && Date.now() - tap.t < 300) toggle();
-      glide(true); place(); tap = null;
-    }
-    grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-    function dismiss(){ pts = {}; g = null; try{ player.pauseVideo(); }catch(e){} setPop(false); }
-    bar.addEventListener('click', function(e){
-      var t = e.target.closest('button'), k = t && t.getAttribute('data-p');
-      if(k === 'close'){ dismiss(); return; }
-      if(k === 'play'){ toggle(); return; }
-      if(k !== 'back' && k !== 'fwd') return;
-      var at = now();
-      if(at == null){ toast('Skip works once the video has loaded on the website'); return; }
-      player.seekTo(Math.max(0, at + (k === 'fwd' ? 10 : -10)), true);
-    });
-    window.addEventListener('resize', function(){ if(popped()){ glide(true); place(); } });
-  })();
   var lb = $('sv-loop'); lb.setAttribute('aria-checked', loop);
   lb.addEventListener('click', function(){
     loop = !loop; lb.setAttribute('aria-checked', loop);
@@ -37450,22 +37344,6 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
 .sv-mark{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:8px 0 0 auto;padding:0;border-radius:50%;color:var(--ink);background:rgba(var(--ink-rgb),.08);border:1px solid rgba(var(--ink-rgb),.22);opacity:.45;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s,transform .3s,visibility .3s}
 .sv-mark svg{width:20px;height:20px}
 .sv-mark.gone{opacity:0;transform:scale(.6);visibility:hidden}
-/* pop-up view: the same player floats on top, so it never reloads */
-body.sv-popped #studyvid-view, body.sv-popped #sv-player-card{animation:none!important;transform:none!important;translate:none!important;scale:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;contain:none!important;will-change:auto!important;opacity:1!important}
-body.sv-popped #sv-frame{position:fixed;z-index:9000;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:min(356px,calc(100vw - 20px));height:200px;aspect-ratio:auto;animation:none!important;transform:none!important}
-#sv-popbar,#sv-grip{display:none}
-body.sv-popped #sv-grip{display:block;position:absolute;inset:0;z-index:3;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-body.sv-popped #sv-popbar.on{display:flex;position:fixed;left:0;top:0;z-index:9001;height:44px;border-radius:14px;overflow:hidden;background:var(--gold);box-shadow:0 10px 24px -10px rgba(0,0,0,.6);animation:svIn2 .3s ease both}
-#sv-popbar button{flex:1;min-width:0;padding:0;border:0;background:transparent;color:#221c10;font:700 14px 'Lora',serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#sv-popbar button:active{background:rgba(0,0,0,.14)}
-body.sv-popped #sv-frame{left:0;top:0;right:auto}
-body.sv-popped #sv-frame.sv-glide, body.sv-popped #sv-popbar.sv-glide{transition:translate .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),scale .3s ease,opacity .3s ease}
-body.sv-popped #sv-frame.sv-appear{animation:svIn2 .32s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes svIn2{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
-#sv-drop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:8999;width:72px;height:72px;margin-left:-36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:300 30px/1 sans-serif;color:#fff;background:rgba(20,20,24,.78);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);opacity:0;visibility:hidden;translate:0 40px;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.34,1.56,.64,1),scale .25s cubic-bezier(.34,1.56,.64,1),background .2s,visibility .25s}
-#sv-drop.show{opacity:1;visibility:visible;translate:0 0}
-#sv-drop.hot{scale:1.3;background:#c4453f}
-@media (prefers-reduced-motion:reduce){#sv-frame,#sv-popbar,#sv-drop{transition:none!important;animation:none!important}}
 #sv-speed{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #sv-speed>span{grid-column:1/-1}
 #sv-speed .sv-chip{padding:5px 2px;transition:background .25s ease,color .25s ease,transform .2s cubic-bezier(.34,1.56,.64,1)}
