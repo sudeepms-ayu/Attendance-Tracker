@@ -2,24 +2,42 @@
 <html lang="en">
 <head>
 <script id="rq-back">
-/* Phone Back closes the top reward screen before the app changes page */
+/* Phone Back closes the top popup first (any popup, not only reward screens),
+   so it returns to the previous page instead of leaving the app. */
 (function(){
-  var stack=[],skip=0,sel='#rw-all,.rk2,.rq-ov';
-  function watch(){new MutationObserver(function(){
-    var gone=stack.filter(function(e){return !e.isConnected}).length;
-    stack=stack.filter(function(e){return e.isConnected});
-    document.querySelectorAll(sel).forEach(function(e){
-      if(e.__back)return; e.__back=1;
-      try{history.pushState({rqBack:1},'',location.href);stack.push(e)}catch(_){}
-    });
-    /* closed with its own button: drop the matching history entry */
-    if(gone){skip++;history.go(-gone)}
-  }).observe(document.body,{childList:true})}
+  var stack=[],skip=0;
+  var SEL='#rw-all,.rk2,.rq-ov,body>.cm-overlay,body>[aria-modal="true"]';
+  var CLOSE='[data-x],.rk2-x,.cm-btn-cancel,#hg-greet-ok,[data-back]';
+  function isPop(n){return n.nodeType===1&&n.matches(SEL)}
+  function track(e){
+    if(e.__back||!e.isConnected)return;e.__back=1;
+    try{history.pushState({rqBack:1},'',location.href);stack.push(e)}catch(_){}
+  }
+  function dismiss(e){
+    if(e.close){e.close();return}
+    var b=e.querySelector(CLOSE);
+    if(b){b.click();return}
+    e.remove();
+  }
+  function watch(){
+    new MutationObserver(function(muts){
+      /* popups closed by their own buttons: drop their history entries */
+      var gone=0;
+      stack=stack.filter(function(e){if(e.isConnected)return true;gone++;return false});
+      muts.forEach(function(m){m.addedNodes.forEach(function(n){
+        if(n.nodeType!==1)return;
+        if(isPop(n))track(n);
+        else n.querySelectorAll(SEL).forEach(track);
+      })});
+      if(gone){skip++;history.go(-gone)}
+    }).observe(document.body,{childList:true});
+  }
   document.addEventListener('DOMContentLoaded',watch);
   window.addEventListener('popstate',function(ev){
     if(skip){skip--;ev.stopImmediatePropagation();return}
+    while(stack.length&&!stack[stack.length-1].isConnected)stack.pop();
     var top=stack.pop();
-    if(top){ev.stopImmediatePropagation();if(top.close)top.close();else top.remove()}
+    if(top){ev.stopImmediatePropagation();dismiss(top)}
   },true);
 })();
 </script>
@@ -24610,15 +24628,38 @@ out+=`<div class="rw t${i}${got?' got':''}${p?' rdy':''}${cur?' cur':''}" style=
 function rkNext(r,live){let i=RKM.findIndex(([d,v])=>!(r.claimed['s'+d]||r.pend.some(x=>x.k===(v==='box'?'box':'s'+d))||live>=d));if(i<0)i=RKM.length-1;
 const [d,v]=RKM[i],w=RKW[i],box=v==='box',done=Math.min(live,d),pc=Math.min(100,done/d*100),n=r.pend.filter(x=>x.k!=='tee').length;
 return `<div class="rw-head"><p class="rq-h">Streak Milestones</p><button type="button" data-rk="all">View All${n?' <i>'+n+'</i>':''} &rsaquo;</button></div><div class="rw-next" data-rk="${box?'box':'all'}" role="button" tabindex="0" style="--c:${w[2]};--d:${w[3]}"><div class="rw-nt"><h4>Day ${d}</h4><b>${w[0]}${box?'':' <i>+'+v+' XP</i>'}</b><p>${w[1]}</p></div><div class="rw-a">${rkArt(i)}</div><div class="rw-bar"><div class="rw-fill" style="width:max(46px,${pc}%)"><span>${done}</span></div><em>&#127873;</em></div></div>`}
+function rkRail(wrap,live){
+  const lad=wrap.querySelector('.rq-lad'),rail=wrap.querySelector('.rw-rail'),fill=rail.firstElementChild;
+  const nodes=[...lad.children].filter(el=>el.classList.contains('rw'));
+  if(!nodes.length){rail.style.display='none';return}
+  rail.style.display='';
+  const cy=el=>lad.offsetTop+el.offsetTop+el.querySelector('.rw-n').offsetTop+el.querySelector('.rw-n').offsetHeight/2;
+  const y0=cy(nodes[0]),y1=cy(nodes[nodes.length-1]);
+  rail.style.top=y0+'px';rail.style.height=Math.max(0,y1-y0)+'px';
+  const days=RKM.map(m=>m[0]);
+  let g=-1;nodes.forEach((el,i)=>{if(el.classList.contains('got'))g=i});
+  let target;
+  if(g>=nodes.length-1)target=y1;
+  else{
+    const prevD=g>=0?days[g]:0,nextD=days[g+1];
+    const ratio=Math.max(0,Math.min(1,(live-prevD)/(nextD-prevD)));
+    const yPrev=g>=0?cy(nodes[g]):y0;
+    target=yPrev+ratio*(cy(nodes[g+1])-yPrev);
+  }
+  const h=Math.max(0,Math.min(y1-y0,target-y0));
+  if(!fill.dataset.init){fill.style.height='0px';fill.dataset.init='1';void fill.offsetHeight}
+  fill.style.height=h+'px';
+}
 function rkAll(){if(rkId('rw-all'))return;const back=document.activeElement,o=document.createElement('div');o.id='rw-all';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Streak rewards');
-o.innerHTML='<header><button type="button" data-back aria-label="Back">&#8592;</button><h3>Streak Rewards</h3><span></span></header><div class="rw-sc"><div class="rq-lad"></div></div>';
-const list=o.querySelector('.rq-lad'),num=o.querySelector('header span');let key='';
-const draw=()=>{const r=rkR(),live=rkLive(r),k=JSON.stringify([live,r.pend.map(x=>x.k),Object.keys(r.claimed)]);if(k===key)return;key=k;num.innerHTML='&#128293; '+live;list.innerHTML=rkLadder(r,live)};
-draw();document.body.appendChild(o);document.documentElement.classList.add('rw-lock');
+o.innerHTML='<header><button type="button" data-back aria-label="Back">&#8592;</button><h3>Streak Rewards</h3><span></span></header><div class="rw-sc"><div class="rq-lad-wrap"><div class="rw-rail"><i></i></div><div class="rq-lad"></div></div></div>';
+const list=o.querySelector('.rq-lad'),wrap=o.querySelector('.rq-lad-wrap'),num=o.querySelector('header span');let key='';
+const draw=()=>{const r=rkR(),live=rkLive(r),k=JSON.stringify([live,r.pend.map(x=>x.k),Object.keys(r.claimed)]);if(k===key)return;key=k;num.innerHTML='&#128293; '+live;list.innerHTML=rkLadder(r,live);rkRail(wrap,live)};
+document.body.appendChild(o);draw();document.documentElement.classList.add('rw-lock');
+const ro=new ResizeObserver(()=>rkRail(wrap,rkLive(rkR())));ro.observe(wrap);
 const mo=new MutationObserver(draw);mo.observe(document.body,{childList:true});
 o.getBoundingClientRect();o.classList.add('in');
 const cur=list.querySelector('.cur');if(cur)setTimeout(()=>cur.scrollIntoView({block:'center',behavior:'smooth'}),430);
-let gone=0;const close=()=>{if(gone)return;gone=1;mo.disconnect();o.classList.remove('in');o.classList.add('out');document.removeEventListener('keydown',esc);setTimeout(()=>{o.remove();document.documentElement.classList.remove('rw-lock');back&&back.focus&&back.focus({preventScroll:true})},380)};
+let gone=0;const close=()=>{if(gone)return;gone=1;mo.disconnect();ro.disconnect();o.classList.remove('in');o.classList.add('out');document.removeEventListener('keydown',esc);setTimeout(()=>{o.remove();document.documentElement.classList.remove('rw-lock');back&&back.focus&&back.focus({preventScroll:true})},380)};
 const esc=e=>{if(e.key==='Escape'&&!document.querySelector('.rk2,.rq-ov'))close()};document.addEventListener('keydown',esc);
 o.addEventListener('click',e=>{if(e.target.closest('[data-back]'))return close();const a=e.target.closest('[data-rk]');if(!a)return;const r=rkR();if(a.dataset.rk==='box')rkBox(a);else if(a.dataset.rk==='wa')rkWa(+a.dataset.d);else if(a.dataset.rk==='claim'){const j=r.pend.findIndex(x=>x.k==='s'+a.dataset.d);if(j>0)r.pend.unshift(r.pend.splice(j,1)[0]);if(j>-1){rkClaim();draw()}}});
 o.addEventListener('keydown',e=>{const a=e.target.closest('.rw-k[data-rk]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();a.click()}});
@@ -38761,8 +38802,9 @@ html.rk2-lock .stage-glow,html.perf-scrolling .stage-glow,html:has(.rq-ov) .stag
 <style id="rq-rewards">
 .rq-lad{content-visibility:visible;gap:12px;position:relative}
 .rw{position:relative;padding-left:36px;font-family:Lora,serif}
-.rw::before{content:"";position:absolute;left:12px;top:0;bottom:-12px;border-left:2px dashed rgba(var(--ink-rgb),.25)}
-.rw:last-child::before{bottom:50%}.rw.got::before{border-color:#f0a21c}
+.rq-lad-wrap{position:relative;max-width:560px;margin:0 auto}
+.rw-rail{position:absolute;left:12px;top:0;width:2px;height:0;background:repeating-linear-gradient(to bottom,rgba(var(--ink-rgb),.28) 0 6px,transparent 6px 12px);pointer-events:none;z-index:0}
+.rw-rail i{position:absolute;left:0;top:0;width:100%;height:0;border-radius:2px;background:linear-gradient(#ffe79a,#f0a21c);box-shadow:0 0 8px rgba(240,162,28,.55);transition:height .9s cubic-bezier(.22,1,.36,1)}
 .rw-n{position:absolute;left:2px;top:22px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 12px sans-serif;color:#211500;background:#4a4752}
 .rw.got .rw-n{background:linear-gradient(135deg,#ffe79a,#f0a21c)}.rw.cur .rw-n{background:#17151f;box-shadow:inset 0 0 0 4px #f0a21c}
 .rw-k{position:relative;display:grid;grid-template-columns:1fr 96px;align-items:center;gap:8px;padding:16px 14px;border-radius:20px;color:#fff;background:linear-gradient(150deg,#211e2b,#121117);border:1px solid rgba(255,255,255,.13);min-height:136px;box-sizing:border-box}
@@ -38811,7 +38853,7 @@ html.rw-lock{overflow:hidden}
 #rw-all header button{width:40px;height:40px;border-radius:12px;border:1px solid rgba(var(--ink-rgb),.3);background:none;color:var(--ink);font-size:20px;cursor:pointer}
 #rw-all h3{flex:1;margin:0;font:700 19px 'Playfair Display',serif}#rw-all header span{font:700 14px Lora,serif}
 .rw-sc{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px calc(28px + env(safe-area-inset-bottom,0px))}
-.rw-sc .rq-lad{max-width:560px;margin:0 auto}
+.rw-sc .rq-lad{max-width:none}
 #rw-all.in .rw:nth-child(-n+6){animation:rwIn .5s cubic-bezier(.2,1,.3,1) both}
 .rw:nth-child(2){animation-delay:.06s!important}.rw:nth-child(3){animation-delay:.12s!important}.rw:nth-child(4){animation-delay:.18s!important}.rw:nth-child(5){animation-delay:.24s!important}.rw:nth-child(6){animation-delay:.3s!important}
 @keyframes rwIn{from{opacity:0;transform:translateY(22px)}}
