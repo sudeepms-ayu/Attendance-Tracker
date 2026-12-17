@@ -18174,8 +18174,10 @@ function initPracticalGroupFinder(){
       const centerX = rect.left + rect.width/2;
       const centerY = rect.top + rect.height/2;
 
-      overlay.style.transition = 'background 0.7s ease-out';
-      overlay.style.background = 'rgba(0,0,0,0)';
+      overlay.style.backdropFilter = 'none';
+      overlay.style.webkitBackdropFilter = 'none';
+      overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+      box.style.willChange = 'transform, opacity';
 
       // A warm glow that blooms once from the card's centre and fades.
       const glowSize = Math.max(rect.width, rect.height) * 2;
@@ -18226,9 +18228,8 @@ function initPracticalGroupFinder(){
 
       // A brief, gentle lift-and-glow beat before the release — the pause
       // that makes what follows read as deliberate, not abrupt.
-      box.style.transition = 'transform 0.16s ease-out, filter 0.16s ease-out';
+      box.style.transition = 'transform 0.16s ease-out';
       box.style.transform = 'scale(1.02)';
-      box.style.filter = 'brightness(1.08)';
 
       requestAnimationFrame(() => {
         glow.style.transform = 'scale(1)';
@@ -18246,10 +18247,9 @@ function initPracticalGroupFinder(){
               el.style.opacity = '0';
             }, delay);
           });
-          box.style.transition = 'opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1), filter 0.65s cubic-bezier(0.16,1,0.3,1)';
+          box.style.transition = 'opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1)';
           box.style.transform = 'translateY(-10px) scale(0.985)';
-          box.style.filter = 'blur(2px) brightness(1.12)';
-          box.style.opacity = '0';
+              box.style.opacity = '0';
         }, 150);
       });
 
@@ -18276,8 +18276,10 @@ function initPracticalGroupFinder(){
       const centerX = rect.left + rect.width/2;
       const centerY = rect.top + rect.height/2;
 
-      overlay.style.transition = 'background 0.8s ease-out';
-      overlay.style.background = 'rgba(0,0,0,0)';
+      overlay.style.backdropFilter = 'none';
+      overlay.style.webkitBackdropFilter = 'none';
+      overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' });
+      box.style.willChange = 'transform, opacity';
 
       const veilSize = Math.max(rect.width, rect.height) * 1.6;
       const veil = document.createElement('div');
@@ -18320,9 +18322,8 @@ function initPracticalGroupFinder(){
       field.appendChild(frag);
 
       // A slow, deliberate settle — no lift, just a soft release.
-      box.style.transition = 'transform 0.2s ease-out, filter 0.2s ease-out';
+      box.style.transition = 'transform 0.2s ease-out';
       box.style.transform = 'scale(0.995)';
-      box.style.filter = 'brightness(0.97) grayscale(0.15)';
 
       requestAnimationFrame(() => {
         veil.style.transform = 'scale(1)';
@@ -18340,10 +18341,9 @@ function initPracticalGroupFinder(){
               el.style.opacity = '0';
             }, delay);
           });
-          box.style.transition = 'opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1), filter 0.75s cubic-bezier(0.4,0,0.2,1)';
+          box.style.transition = 'opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1)';
           box.style.transform = 'translateY(12px) scale(0.98)';
-          box.style.filter = 'blur(1.5px) grayscale(0.4) brightness(0.95)';
-          box.style.opacity = '0';
+              box.style.opacity = '0';
         }, 160);
       });
 
@@ -24452,7 +24452,7 @@ function rkDayPop(n,after){try{const r=rkR(),t=rkDk();
 rkNtf(n+(n===1?'-day':'-day')+' streak counted','You showed up today. Keep your flame alive tomorrow!','daystreak-'+t,'day',n+(n===1?' day':' days'));
 const imgP=rkDayImg(n),prev=Math.max(0,n-1);
 const flame='<svg viewBox="0 0 100 110" aria-hidden="true"><path fill="#ff7a1a" d="M52 4C54 18 56 28 55 38C60 28 66 20 72 14C84 34 92 52 90 70C88 92 72 106 50 106C28 106 12 92 12 70C12 48 28 22 52 4Z"/><g class="rkd-in"><path fill="#ffab00" d="M36 44C38 58 44 62 50 66C56 58 62 54 68 52C78 64 80 76 76 86C70 100 58 104 50 104C36 104 26 94 26 80C26 66 30 52 36 44Z"/><path fill="#ffd600" d="M50 72C56 78 64 80 64 90C64 100 58 104 50 104C42 104 36 100 36 90C36 80 44 78 50 72Z"/></g></svg>';
-const o=rkOv('<button type="button" class="rkd-x" data-x aria-label="Close">&#10005;</button><div class="rkd-flame">'+flame+'</div><div class="rkd-num" aria-label="'+n+' days"><span class="rkd-old">'+prev+'</span><span class="rkd-new">'+n+'</span></div><div class="rkd-lbl">'+(n===1?'DAY':'DAYS')+' CONSISTENT</div><button type="button" class="rkd-share" data-share><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share your progress</button><button type="button" class="rq-btn rkd-see" data-see>See progress</button>','rkday');
+const o=rkOv('<button type="button" class="rkd-x" data-x aria-label="Close">&#10005;</button><div class="rkd-flame">'+flame+'</div><div class="rkd-num" aria-label="'+n+' days"><span class="rkd-old">'+prev+'</span><span class="rkd-new">'+n+'</span></div><div class="rkd-lbl">'+(n===1?'DAY':'DAYS')+' CONSISTENT</div><button type="button" class="rkd-share" data-share><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share Your Progress</button><button type="button" class="rq-btn rkd-see" data-see>See Progress</button>','rkday');
 const k=e=>{if(e.key==='Escape')o.close()};document.addEventListener('keydown',k);
 const oc=o.close;o.close=()=>{if(o._c)return;document.removeEventListener('keydown',k);oc();if(after)setTimeout(after,520)};
 o.addEventListener('click',e=>{if(e.target===o){o.close();return}
@@ -38838,9 +38838,10 @@ html.rw-lock{overflow:hidden}
 .rkd-old{animation:rkdOut .5s .95s cubic-bezier(.5,0,.75,0) forwards}
 .rkd-new{opacity:0;animation:rkdIn .7s 1.05s cubic-bezier(.2,1.5,.3,1) forwards}
 .rkd-lbl{margin-top:12px;font:600 15px Lora,sans-serif;letter-spacing:.32em;color:#9a9a9a;padding-left:.32em;animation:rkdUp .6s .55s both}
-.rkd-share{margin-top:34px;display:inline-flex;align-items:center;gap:12px;padding:15px 26px;border-radius:18px;border:2px solid #3a3a3a;background:#181818;color:#fff;font:700 18px Lora,sans-serif;box-shadow:0 5px 0 #333;cursor:pointer;animation:rkdUp .6s .8s both;transition:transform .12s,box-shadow .12s}
+.rkd-share{margin-top:26px;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;border:1.5px solid #3a3a3a;background:#181818;color:#fff;font:700 14px Lora,sans-serif;box-shadow:0 3px 0 #333;cursor:pointer;animation:rkdUp .6s .8s both;transition:transform .12s,box-shadow .12s}
 .rkd-share:active{transform:translateY(4px);box-shadow:0 1px 0 #333}
-.rq-ov .rkd-see{margin-top:18px;animation:rkdUp .6s .95s both}
+.rkd-share svg{width:18px;height:18px;flex:none}
+.rq-ov .rq-btn.rkd-see{margin-top:18px;min-width:230px;padding:17px 44px;border-radius:16px;font:800 20px Lora,serif;animation:rkdUp .6s .95s both}
 @keyframes rkdFlame{from{opacity:0;transform:scale(.25) translateY(50px)}to{opacity:1;transform:none}}
 @keyframes rkdBreath{50%{transform:scale(1.035)}}
 @keyframes rkdFlick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.07) skewX(-2deg)}}
