@@ -38162,6 +38162,15 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
   .svl-box:not(.mini) .svl-ui input{height:24px;cursor:pointer}
   .svl-box:not(.mini) .svl-r>button:hover,.svl-box:not(.mini) .svl-r>select:hover{background-color:rgba(255,255,255,.12);border-radius:10px}
 }
+.svl-am{position:absolute;right:8px;bottom:100%;margin-bottom:4px;min-width:190px;max-width:min(88vw,320px);max-height:46vh;overflow:auto;padding:6px;border-radius:14px;background:rgba(20,18,13,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 28px rgba(0,0,0,.55);z-index:6;text-align:left}
+.svl-am[hidden]{display:none}
+.svl-am h4{margin:4px 8px 6px;font:700 11px 'Lora',serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.svl-am p{margin:6px 8px;font:12.5px/1.45 'Lora',serif;opacity:.85}
+.svl-box .svl-am button{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:42px;padding:8px 10px;border-radius:10px;text-align:left;font:600 14px 'Lora',serif}
+.svl-box .svl-am button:hover{background:rgba(255,255,255,.1)}
+.svl-box .svl-am button.on{color:#e6b95c}
+.svl-am button i{font-style:normal;width:16px;flex:none}
+.svl-box.mini .svl-am{display:none}
 </style>
 <script id="svl-script">
 (function(){
@@ -38215,7 +38224,7 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
       reattach(); $('svl-name').textContent=curFile.name;
     },300*tries);
   }
-  function wake(){box.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){if(!v.paused&&!box.classList.contains('mini'))box.classList.add('idle');},3000);}
+  function wake(){box.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){if(!v.paused&&!box.classList.contains('mini')&&!amOpen)box.classList.add('idle');},3000);}
   var base=(function(){var x=get('cbsh-svl-speed');return (typeof x==='number'&&x>=.25&&x<=4)?x:1;})(); /* the real speed: the speed you last chose in the menu, saved on this device */
   var desk=matchMedia('(min-width:860px) and (hover:hover) and (pointer:fine)'), wheelAcc=0, wheelT=0;
   hud.querySelectorAll('.svl-marks span,.svl-track u').forEach(function(m){m.style.setProperty('--at',m.style.left);});
@@ -38259,7 +38268,7 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
   box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;wake();
     if(a==='play'||a==='mplay')v.paused?play():v.pause();if(a==='back')seekTo(pos()-10);if(a==='fwd')seekTo(pos()+10);
     if(a==='loop'){v.loop=!v.loop;b.style.background=v.loop?'#e6b95c':'';}if(a==='mute'){v.muted=!v.muted;b.textContent=v.muted?'🔇':'🔊';}
-    if(a==='shot'){if(!camMoved)shot(b);}if(a==='audio'){audioOnly=!audioOnly;put('cbsh-svl-audio',audioOnly);applyAudio();toast(audioOnly?'Audio only: keeps playing in the background':'Video on');}if(a==='pip')popup();if(a==='fit')b.textContent=box.classList.toggle('fill')?'Fit':'Fill';if(a==='full')full();if(a==='close')close();
+    if(a==='shot'){if(!camMoved)shot(b);}if(a==='audio'){audioOnly=!audioOnly;put('cbsh-svl-audio',audioOnly);applyAudio();toast(audioOnly?'Audio only: keeps playing in the background':'Video on');}if(a==='atrk')aToggle();if(a==='pip')popup();if(a==='fit')b.textContent=box.classList.toggle('fill')?'Fit':'Fill';if(a==='full')full();if(a==='close')close();
     if(a==='expand'){if(view.style.display==='none'){var o=$('open-studyvid-btn');if(o)o.click();}if(window.studyVidGo)window.studyVidGo('local',true);normal();window.scrollTo(0,0);}});
   /* audio only: the picture is hidden, the sound keeps playing (also in the background) */
   var audioOnly=!!get('cbsh-svl-audio'), userPaused=false;
@@ -38271,6 +38280,44 @@ body.dark #weather-view{ --wx-blue:#7db6f0; --wx-amber:#F0C060; --wx-card:rgba(v
     var b=box.querySelector('[data-a=audio]');
     if(b){b.setAttribute('aria-pressed',audioOnly);b.style.background=audioOnly?'#e6b95c':'';b.textContent=audioOnly?'🎧':'🎵';}
   }
+
+  /* audio tracks: switch between the languages / audio streams inside a video (Hindi, English, ...) */
+  var amOpen=false, aBound=false, am=document.createElement('div');
+  am.className='svl-am'; am.hidden=true; box.querySelector('.svl-ui').appendChild(am);
+  box.querySelector('[data-a=audio]').insertAdjacentHTML('beforebegin','<button type="button" class="svl-only" data-a="atrk" aria-label="Audio tracks">🗣️</button>');
+  function aList(){var t=v.audioTracks;return (t&&typeof t.length==='number')?t:null;}
+  function aName(t,i){
+    var n=String(t.label||'').trim(), l=t.language;
+    if(l&&l!=='und'&&l!=='zxx'){try{l=new Intl.DisplayNames(['en'],{type:'language'}).of(l)||l;}catch(e){}
+      return (n&&n.toLowerCase()!==String(l).toLowerCase())?l+' \u2013 '+n:l;}
+    return n||'Audio '+(i+1);
+  }
+  function aRender(){
+    var ts=aList(), h='<h4>Audio</h4>';
+    if(!ts) h+='<p>This browser can\u2019t switch audio tracks inside a video. Safari (iPhone/iPad/Mac) can; on Chrome it needs the experimental web platform features flag.</p>';
+    else if(!ts.length) h+='<p>No audio track found in this video.</p>';
+    else{for(var i=0;i<ts.length;i++)h+='<button type="button" data-i="'+i+'" class="'+(ts[i].enabled?'on':'')+'"><i>'+(ts[i].enabled?'\u2713':'')+'</i><span></span></button>';
+      if(ts.length<2) h+='<p>This video has only one audio track.</p>';}
+    am.innerHTML=h;
+    if(ts)am.querySelectorAll('button').forEach(function(b){b.lastChild.textContent=aName(ts[+b.dataset.i],+b.dataset.i);});
+  }
+  function aPick(i,quiet){
+    var ts=aList(); if(!ts||!ts[i]) return;
+    for(var k=0;k<ts.length;k++) ts[k].enabled=(k===i);
+    put(key+':a',i); aRender(); if(!quiet) toast('Audio: '+aName(ts[i],i));
+  }
+  function aClose(){amOpen=false;am.hidden=true;var b=box.querySelector('[data-a=atrk]');if(b)b.style.background='';}
+  function aToggle(){
+    if(amOpen){aClose();return;}
+    aRender();amOpen=true;am.hidden=false;box.querySelector('[data-a=atrk]').style.background='#e6b95c';
+  }
+  am.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;aPick(+b.dataset.i);aClose();wake();});
+  tap.addEventListener('pointerdown',aClose);
+  v.addEventListener('loadedmetadata',function(){
+    aClose(); var ts=aList(); if(!ts) return;
+    var sv=get(key+':a'); if(typeof sv==='number'&&sv<ts.length&&sv>=0) aPick(sv,true);
+    if(!aBound&&ts.addEventListener){aBound=true;['addtrack','removetrack','change'].forEach(function(n){ts.addEventListener(n,function(){if(amOpen)aRender();});});}
+  });
   v.addEventListener('play',function(){userPaused=false;});
   v.addEventListener('pause',function(){if(!document.hidden)userPaused=true;});
   /* the browser pauses a video just after the app is hidden: resume it in audio only */
